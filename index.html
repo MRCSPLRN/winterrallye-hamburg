@@ -3943,6 +3943,7 @@ function onStudentEvents(evts) {
     if (ev.t === "skip" && ev.s === st.si) { advance(true); }
     if (ev.t === "hint") { st.msgs.unshift({ id: ev.e, text: "Tipp: " + ev.text, at: ev.ts, read: false }); toast(`${I("bulb")}<div><b>Tipp</b><br>${esc(ev.text)}</div>`, 10000); }
     if (ev.t === "check") { st.pendingCheck = ev.e; }
+    if (ev.t === "end" && ev.hm) { S.end = parseEnd(ev.hm); const l = store.get("wr_last", null); if (l) { l.end = S.end; store.set("wr_last", l); } }
     if (ev.t === "phase") { st.phase = ev.p; if (ev.ranking) st.ranking = ev.ranking; if (ev.p === "final") vibrate([200, 100, 200]); }
   }
   if (changed) { sSave(); render(); }
@@ -4460,6 +4461,12 @@ const T = { cfg: null, evts: [], seen: {}, tab: "groups", G: {}, reviewed: {}, s
 
 function teacherBoot() {
   T.cfg = store.get("wr_teacher", null);
+  const qr = qs.get("r");
+  if (qr && (!T.cfg || T.cfg.code !== qr.toUpperCase())) {
+    T.cfg = { code: qr.toUpperCase(), end: qs.get("e") ? qs.get("e").padStart(4, "0").replace(/^(\d\d)(\d\d)$/, "$1:$2") : "", tel: (T.cfg && T.cfg.tel) || "", created: now() };
+    store.set("wr_teacher", T.cfg);
+  }
+  if (qr) history.replaceState(null, "", location.pathname + location.hash);
   if (!T.cfg) return renderSetup();
   Sync.start(TOPIC(T.cfg.code), 6000, null);
   Sync.on(evts => { let ch = false; for (const e of evts) { if (!e.e || T.seen[e.e]) continue; T.seen[e.e] = 1; T.evts.push(e); ch = true; } if (ch) { reduce(); tRender(); } });
@@ -4708,6 +4715,7 @@ function tabControl(el) {
       <button class="btn sec2" id="csv">${I("download")} Ergebnisse als CSV</button>
       <button class="btn sec2" id="pics">${I("image")} Alle Fotos herunterladen</button>
       <p class="xs muted">Fotos liegen nur rund 3 Stunden auf dem Server. Direkt nach der Rallye sichern.</p></div></div>
+    <div class="card"><div class="eyebrow">Treffpunkt-Uhrzeit</div><div class="row" style="margin-top:10px"><input class="inp mono" id="cend" type="time" value="${esc(T.cfg.end || "")}"><button class="btn small" id="cendgo">Senden</button></div><p class="xs muted" style="margin-top:6px">Schickt allen Gruppen die Uhrzeit für den Countdown.</p></div>
     <div class="card sunk small"><b>Neue Rallye</b><p class="muted xs" style="margin-top:4px">Löscht nur die Einstellungen auf diesem Gerät.</p><button class="btn small sec2" id="reset" style="margin-top:10px">Zurücksetzen</button></div>
   </div></div>`;
   bindMsgBtns(el);
@@ -4715,6 +4723,7 @@ function tabControl(el) {
   $("#fin", el).onclick = e => { if (!confirmInline(e.currentTarget, "Wirklich alle rufen? Nochmal tippen")) return; tSend("phase", { p: "final", to: "all" }); toast(`${I("flag")}<div>Finale ausgelöst.</div>`); };
   $("#sent", el).onclick = e => { if (!confirmInline(e.currentTarget, "Bonus vergeben? Nochmal tippen")) return; tSend("pts", { to: "all", d: R.finaleBonus, reason: "Schlusssatz gelegt" }); toast(`${I("star")}<div>+${R.finaleBonus} für alle.</div>`); setTimeout(() => Sync.tick(), 800); };
   $("#cer", el).onclick = () => startReveal();
+  $("#cendgo", el).onclick = () => { const v = $("#cend", el).value; if (!v) return; T.cfg.end = v; store.set("wr_teacher", T.cfg); tSend("end", { to: "all", hm: v.replace(":", "") }); toast(`${I("clock")}<div>Uhrzeit ${esc(v)} an alle gesendet.</div>`); setTimeout(() => Sync.tick(), 800); tRender(); };
   $("#csv", el).onclick = () => {
     const rows = [["Gruppe", "Team", "Szenario", "Punkte", "Stationen", "Aufgabe", "Antwort", "Punkte Aufgabe", "Zeit"]];
     xs.forEach(x => { const as = Object.values(x.answers); if (!as.length) rows.push([x.g.id, x.team, x.g.genre, x.pts, x.si, "", "", "", ""]); as.forEach(a => rows.push([x.g.id, x.team, x.g.genre, x.pts, x.si, a.task ? a.task.title : a.q, (a.ans || "").replace(/\n/g, " / "), a.rejected ? 0 : a.pts, fmtT(a.ts)])); });
