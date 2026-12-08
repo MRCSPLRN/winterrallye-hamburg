@@ -1,0 +1,14 @@
+import fs from "fs"; import path from "path";
+const S = p => fs.readFileSync(new URL(p, import.meta.url), "utf8");
+const out = new URL("../", import.meta.url); fs.mkdirSync(out, { recursive: true });
+let h = S("./src/index.template.html");
+const rep = (k, v) => { h = h.split(k).join(v.replace(/<\/script/gi, "<\\/script")); };
+rep("/*LEAFLET_CSS*/", S("./vendor/leaflet.css"));
+rep("/*APP_CSS*/", S("./src/app.css"));
+rep("/*LEAFLET_JS*/", S("./vendor/leaflet.js"));
+rep("/*QR_JS*/", S("./vendor/qrcode.js"));
+rep("/*CONTENT_JS*/", S("./src/content.js"));
+rep("/*APP_JS*/", S("./src/app.js"));
+fs.writeFileSync(new URL("index.html", out), h);
+for (const f of ["sw.js", "manifest.webmanifest", "icon.svg"]) fs.copyFileSync(new URL("./src/" + f, import.meta.url), new URL(f, out));
+console.log("built", (h.length / 1024).toFixed(0) + " KB");
