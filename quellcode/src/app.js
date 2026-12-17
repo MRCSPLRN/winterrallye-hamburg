@@ -104,7 +104,10 @@ const Sync = {
     while (out.length) {
       const evt = out[0];
       try {
-        const r = await fetch(`${SRV}/${this.topic}`, { method: "POST", body: JSON.stringify(evt) });
+        const body = JSON.stringify(evt);
+        let r = null;
+        try { r = await fetch(`${SRV}/${this.topic}/publish?message=${encodeURIComponent(body)}`, { cache: "no-store" }); } catch (e) { r = null; }
+        if (!r || !r.ok) r = await fetch(`${SRV}/${this.topic}`, { method: "POST", body });
         if (!r.ok) throw new Error(r.status);
         out = store.get(this.outboxKey(), []); out.shift(); store.set(this.outboxKey(), out);
         this.setOnline(true);
@@ -140,7 +143,7 @@ const Sync = {
         d._t = m.time * 1000; evts.push(d);
       }
       if (this.cursorKey) store.set(this.cursorKey, this.lastId);
-      this.setOnline(true);
+      this.setOnline(!store.get(this.outboxKey(), []).length);
       if (evts.length) this.handlers.forEach(h => h(evts));
     } catch (e) { this.setOnline(false); }
     this.busy = false;

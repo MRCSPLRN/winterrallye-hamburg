@@ -13,6 +13,11 @@ http.createServer((req, res) => {
     res.writeHead(200, { ...cors, "Content-Type": "application/x-ndjson" });
     return res.end(list.slice(i).map(m => JSON.stringify(m)).join("\n") + (list.length > i ? "\n" : ""));
   }
+  if (parts.length === 2 && parts[1] === "publish" && req.method === "GET") {
+    const id = "m" + (++n); const m = { id, time: Math.floor(Date.now() / 1000), event: "message", topic: parts[0], message: u.searchParams.get("message") || "" };
+    (topics[parts[0]] ||= []).push(m); res.writeHead(200, { ...cors, "Content-Type": "application/json" }); return res.end(JSON.stringify(m));
+  }
+  if (process.env.NOPOST && req.method === "POST") { res.writeHead(403); return res.end(); }
   if (parts.length === 1 && (req.method === "POST" || req.method === "PUT")) {
     const chunks = []; req.on("data", c => chunks.push(c)); req.on("end", () => {
       const body = Buffer.concat(chunks); const id = "m" + (++n);
