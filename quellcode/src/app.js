@@ -296,7 +296,7 @@ function renderJoinManual(pre) {
     <div><label class="f">Gruppe</label><div class="seg" id="jg">${R.groups.map(g => `<button data-g="${g.id}">${g.id}</button>`).join("")}</div>${pre ? `<div class="stack small" style="margin-top:10px">${R.groups.map(g => `<div><b>${g.id}</b> · ${esc(g.team)} <span class="muted">(${esc(g.genre)})</span></div>`).join("")}</div>` : ""}</div>
     <button class="btn" id="jgo" disabled>Weiter ${I("arrow")}</button>
   </div>
-  <p class="xs muted" style="margin-top:18px;text-align:center"><a href="#lk">Ansicht für Lehrkräfte</a></p>`;
+`;
   let gsel = null;
   const upd = () => { $("#jgo").disabled = !(gsel && $("#jc").value.trim().length >= 4); };
   $("#jc").oninput = upd;
@@ -780,7 +780,12 @@ function renderCeremony() {
 /* ═════════════════════════ TEACHER ═════════════════════════ */
 const T = { cfg: null, evts: [], seen: {}, tab: "groups", G: {}, reviewed: {}, sos: [], openG: null, lastSosSeen: store.get("wr_sos_seen", {}) };
 
+async function lkHash(pin) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("wrhh:" + pin.trim()));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
 function teacherBoot() {
+  if (R.lkHash && store.get("wr_lk_ok", "") !== R.lkHash) return renderLkGate();
   T.cfg = store.get("wr_teacher", null);
   const qr = qs.get("r");
   if (qr && (!T.cfg || T.cfg.code !== qr.toUpperCase())) {
@@ -807,6 +812,23 @@ function qrSvg(text) {
   if (!window.qrcode) return "";
   const q = qrcode(0, "M"); q.addData(text); q.make();
   return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+}
+function renderLkGate() {
+  app.className = "";
+  app.innerHTML = `
+  <div class="hero in-up"><div class="eyebrow">Nur für Lehrkräfte</div><h1 class="serif" style="margin-top:10px">Cockpit</h1></div>
+  <div class="card stack in-up" style="--i:1">
+    <div><label class="f" for="lkp">Lehrkraft-Code</label><input class="inp mono" id="lkp" inputmode="numeric" autocomplete="off" style="font-size:24px"></div>
+    <button class="btn" id="lkgo">Öffnen ${I("arrow")}</button>
+    <p class="xs muted" id="lkmsg">Das Gerät merkt sich den Code. Danach öffnet sich das Cockpit direkt.</p>
+  </div>`;
+  const go = async () => {
+    const h = await lkHash($("#lkp").value);
+    if (h === R.lkHash) { store.set("wr_lk_ok", h); teacherBoot(); }
+    else { $("#lkmsg").textContent = "Der Code stimmt nicht."; $("#lkp").value = ""; vibrate([60, 40, 60]); }
+  };
+  $("#lkgo").onclick = go;
+  $("#lkp").onkeydown = e => { if (e.key === "Enter") go(); };
 }
 function renderSetup() {
   app.className = "";
