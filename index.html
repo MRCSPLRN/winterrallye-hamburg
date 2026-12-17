@@ -4111,8 +4111,8 @@ function renderHome() {
       <span class="tag brass">Finale</span>
       <h2 class="serif" style="margin-top:12px">${fin ? "Geschafft. Alle zum Treffpunkt." : "Eure Lehrkraft ruft alle zum Treffpunkt."}</h2>
       <p class="muted" style="margin-top:8px">${esc(R.meet.name)}</p>
-      ${fin ? `<div class="card sunk" style="margin-top:16px;text-align:center"><div class="eyebrow">${g.word === "." ? "Euer Schlusspunkt" : "Euer Wort für den Schlusssatz"}</div><div class="serif" style="font-size:48px;margin-top:6px">${esc(g.word)}</div></div>
-      <p class="small" style="margin-top:14px">Am Treffpunkt bringt jede Gruppe ihr Wort mit. Findet die anderen fünf Gruppen und stellt euch so auf, dass ein Satz entsteht. Eure Lehrkraft fotografiert ihn.</p>` : `<p class="small" style="margin-top:12px">Lasst die restlichen Aufgaben liegen und geht direkt zum Treffpunkt. Eure Punkte bleiben erhalten.</p>`}
+      ${`<div class="card sunk" style="margin-top:16px;text-align:center"><div class="eyebrow">${g.word === "." ? "Euer Schlusspunkt" : "Euer Wort für den Schlusssatz"}</div><div class="serif" style="font-size:48px;margin-top:6px">${esc(g.word)}</div></div>`}
+      ${fin ? `<p class="small" style="margin-top:14px">Am Treffpunkt bringt jede Gruppe ihr Wort mit. Findet die anderen fünf Gruppen und stellt euch so auf, dass ein Satz entsteht. Eure Lehrkraft fotografiert ihn.</p>` : `<p class="small" style="margin-top:12px">Lasst die restlichen Aufgaben liegen und geht direkt zum Treffpunkt. Eure Punkte bleiben erhalten.</p>`}
       <div class="btnrow" style="margin-top:16px"><a class="btn sec2" href="${mapsLink(R.meet)}" target="_blank" rel="noopener">${I("map")} Route</a><button class="btn sec2" data-a="map">${I("pin")} Karte</button></div>
     </div>`;
   } else {
