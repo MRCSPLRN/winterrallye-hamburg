@@ -354,6 +354,7 @@ function topbar(title) {
   </div>`;
 }
 function clockLine() {
+  if (!S.end && R.meetTime) S.end = parseEnd(R.meetTime.replace(":", ""));
   if (!S.end) return "";
   const left = Math.round((S.end - now()) / 60000);
   const t = fmtT(S.end);
@@ -786,6 +787,7 @@ function teacherBoot() {
     T.cfg = { code: qr.toUpperCase(), end: qs.get("e") ? qs.get("e").padStart(4, "0").replace(/^(\d\d)(\d\d)$/, "$1:$2") : "", tel: (T.cfg && T.cfg.tel) || "", created: now() };
     store.set("wr_teacher", T.cfg);
   }
+  if (T.cfg && !T.cfg.end && R.meetTime) { T.cfg.end = R.meetTime; store.set("wr_teacher", T.cfg); }
   if (qr) history.replaceState(null, "", location.pathname + location.hash);
   if (!T.cfg) return renderSetup();
   Sync.start(TOPIC(T.cfg.code), 6000, null);
