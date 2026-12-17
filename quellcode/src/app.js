@@ -427,7 +427,7 @@ function renderHome() {
       <span class="tag brass">Finale</span>
       <h2 class="serif" style="margin-top:12px">${fin ? "Geschafft. Alle zum Treffpunkt." : "Eure Lehrkraft ruft alle zum Treffpunkt."}</h2>
       <p class="muted" style="margin-top:8px">${esc(R.meet.name)}</p>
-      ${fin ? `<div class="card sunk" style="margin-top:16px;text-align:center"><div class="eyebrow">Euer Wort für den Schlusssatz</div><div class="serif" style="font-size:48px;margin-top:6px">${esc(g.word)}</div></div>
+      ${fin ? `<div class="card sunk" style="margin-top:16px;text-align:center"><div class="eyebrow">${g.word === "." ? "Euer Schlusspunkt" : "Euer Wort für den Schlusssatz"}</div><div class="serif" style="font-size:48px;margin-top:6px">${esc(g.word)}</div></div>
       <p class="small" style="margin-top:14px">Am Treffpunkt bringt jede Gruppe ihr Wort mit. Findet die anderen fünf Gruppen und stellt euch so auf, dass ein Satz entsteht. Eure Lehrkraft fotografiert ihn.</p>` : `<p class="small" style="margin-top:12px">Lasst die restlichen Aufgaben liegen und geht direkt zum Treffpunkt. Eure Punkte bleiben erhalten.</p>`}
       <div class="btnrow" style="margin-top:16px"><a class="btn sec2" href="${mapsLink(R.meet)}" target="_blank" rel="noopener">${I("map")} Route</a><button class="btn sec2" data-a="map">${I("pin")} Karte</button></div>
     </div>`;
@@ -769,7 +769,7 @@ function renderCeremony() {
   <h1 class="serif" style="margin-top:14px">${mine >= 0 ? `Platz ${mine + 1}` : "Ergebnis"}</h1>
   <p class="muted" style="margin-top:6px">${esc(S.st.team)} · <span class="mono">${mine >= 0 ? rk[mine].pts : sPoints()} Punkte</span></p></div>
   <div class="podium sec">${rk.map((r, i) => `<div class="prow in-up ${i === 0 ? "first" : ""} ${r.g === S.g.id ? "me" : ""}" style="--i:${i}"><span class="pl">${i + 1}</span><span class="grow"><b>${esc(r.team)}</b><div class="xs" style="opacity:.75">${esc(groupById(r.g).genre)}</div></span><span class="mono">${r.pts} P</span></div>`).join("")}</div>
-  <p class="sec serif" style="font-size:26px;text-align:center;line-height:1.25">${R.sentence.map(esc).join(" ")}.</p>
+  <p class="sec serif" style="font-size:26px;text-align:center;line-height:1.25">${esc(R.sentence.join(" ").replace(/ \./g, ".").replace(/([^.!?])$/, "$1."))}</p>
   <div class="sec"><button class="btn sec2" data-a="album">${I("image")} Unsere Fotos</button></div>`;
   bindCommon();
 }
@@ -1022,7 +1022,7 @@ function tabControl(el) {
         <button class="btn sec2" id="fin">${I("flag")} Finale: alle zum Treffpunkt</button>
         <p class="xs muted">Alle Gruppen bekommen sofort den Hinweis, ihre Aufgaben liegen zu lassen und zum Treffpunkt zu kommen.</p>
         <button class="btn sec2" id="sent">${I("star")} Schlusssatz gelegt: +${R.finaleBonus} für alle</button>
-        <p class="xs muted">Am Treffpunkt stellen sich die Gruppen mit ihren Wörtern auf: <i>${R.sentence.map((w, i) => `${w} (${i + 1})`).join(" · ")}</i></p>
+        <p class="xs muted">Am Treffpunkt stellen sich die Gruppen mit ihren Wörtern auf: <i>${R.sentence.map((w, i) => `${w === "." ? "Punkt" : w} (${i + 1})`).join(" · ")}</i></p>
         <button class="btn" id="cer">${I("trophy")} Siegerehrung starten</button>
         <p class="xs muted">Öffnet bei Ihnen eine Vollbild-Enthüllung von Platz 6 bis 1 und schickt die Rangliste auf alle Handys.</p>
       </div></div>
