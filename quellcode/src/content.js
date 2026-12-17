@@ -10,6 +10,7 @@ window.RALLYE = {
   checkinRadiusMax: 50,     // höchstens so weit bei ungenauem GPS
   manualCheckinPenalty: 15, // Abzug, wenn ohne GPS eingecheckt wird
   finaleBonus: 20,
+  lkHash: "54b401df6a554a08fb78c862b809f622652d0b5851b9488156c77a4e223e2241", // SHA-256 von "wrhh:<Lehrkraft-Code>"
   meetTime: "12:30",        // offizielle Treffpunkt-Uhrzeit (im Cockpit überschreibbar)
   meet: { name: "Rathausmarkt, vor dem Haupteingang des Rathauses", lat: 53.55045, lng: 9.99265 },
   sentence: ["Grüne", "Weihnachten", "bringen", "weiße", "Ostern", "."],
