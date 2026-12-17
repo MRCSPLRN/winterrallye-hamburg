@@ -9,7 +9,7 @@ window.RALLYE = {
   checkinRadius: 70,
   finaleBonus: 20,
   meet: { name: "Rathausmarkt, vor dem Haupteingang des Rathauses", lat: 53.55045, lng: 9.99265 },
-  sentence: ["Frohe", "Weihnachten", "wünscht", "euch", "die", "10c"],
+  sentence: ["Grüne", "Weihnachten", "bringen", "weiße", "Ostern", "."],
 
   places: {
     RM: { name: "Rathausmarkt", detail: "Historischer Weihnachtsmarkt vor dem Rathaus", lat: 53.55045, lng: 9.99265 },
@@ -34,7 +34,7 @@ window.RALLYE = {
   groups: [
     /* ───────────────────────── 1 ───────────────────────── */
     {
-      id: 1, key: "redaktion", team: "Redaktion Elbfunk", genre: "Reportage", word: "Frohe",
+      id: 1, key: "redaktion", team: "Redaktion Elbfunk", genre: "Reportage", word: "Grüne",
       color: "#9E2B25",
       teaser: "Ihr produziert in einer Stunde die Weihnachtsreportage für Heiligabend.",
       prolog: [
@@ -170,7 +170,7 @@ window.RALLYE = {
 
     /* ───────────────────────── 3 ───────────────────────── */
     {
-      id: 3, key: "hanse", team: "Handelshaus 1497", genre: "Zeitreise", word: "wünscht",
+      id: 3, key: "hanse", team: "Handelshaus 1497", genre: "Zeitreise", word: "bringen",
       color: "#8A5A1F",
       teaser: "Lehrlinge eines Hanse-Kaufmanns. 100 Mark, ein Weihnachtsgeschäft.",
       prolog: [
@@ -236,7 +236,7 @@ window.RALLYE = {
 
     /* ───────────────────────── 4 ───────────────────────── */
     {
-      id: 4, key: "lichter", team: "Lichtträger", genre: "Erinnern", word: "euch",
+      id: 4, key: "lichter", team: "Lichtträger", genre: "Erinnern", word: "weiße",
       color: "#5B4B8A",
       teaser: "Vier Orte, an denen Hamburg Krisen erlebt hat. Ihr sammelt Lichter.",
       prolog: [
@@ -303,7 +303,7 @@ window.RALLYE = {
 
     /* ───────────────────────── 5 ───────────────────────── */
     {
-      id: 5, key: "schlitten", team: "Flugsicherung Nord", genre: "Mathe & Physik", word: "die",
+      id: 5, key: "schlitten", team: "Flugsicherung Nord", genre: "Mathe & Physik", word: "Ostern",
       color: "#2F5D3A",
       teaser: "Das Schlitten-Navi ist ausgefallen. Ihr vermesst die Altstadt.",
       prolog: [
@@ -368,7 +368,7 @@ window.RALLYE = {
 
     /* ───────────────────────── 6 ───────────────────────── */
     {
-      id: 6, key: "mistletoe", team: "Mission Mistletoe", genre: "English", word: "10c",
+      id: 6, key: "mistletoe", team: "Mission Mistletoe", genre: "English", word: ".",
       color: "#7A3B5C",
       teaser: "Ein englischer Christmas Guide für eine Austauschschülerin aus Dublin.",
       prolog: [
@@ -419,7 +419,7 @@ window.RALLYE = {
           ] },
         { place: "RM", chapter: "Big finish",
           intro: "The main Christmas market in front of the Rathaus. Emily wants to know what real visitors think, and one practical detail.",
-          outro: "The guide is finished. Emily sends a heart and a word for your final sentence.",
+          outro: "The guide is finished. Emily sends a heart and the full stop for your final sentence.",
           tasks: [
             { id: "6g", type: "text", title: "Ask a visitor", points: 20, review: true,
               prompt: "Find a visitor who speaks English. Ask politely: „Excuse me, we're doing a school project. What do you like most about Hamburg at Christmas?“ Write down the answer (no names) and where the person is from.",
