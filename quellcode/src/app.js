@@ -209,7 +209,7 @@ function sKey(code, g) { return `wr_s_${TOPIC(code)}_${g}`; }
 function sSave() { store.set(S.key, S.st); }
 function sPoints(st = S.st) {
   let p = 0;
-  Object.values(st.checkins || {}).forEach(c => { if (c.mode === "gps") p += R.checkinPoints; });
+  Object.values(st.checkins || {}).forEach(c => { if (c.mode === "gps") p += R.checkinPoints; else if (c.mode === "manual") p -= R.manualCheckinPenalty; });
   Object.values(st.answers || {}).forEach(a => { if (!a.rejected) p += a.pts || 0; });
   p -= Object.keys(st.hints || {}).length * R.hintCost;
   (st.adj || []).forEach(a => p += a.d);
@@ -408,7 +408,7 @@ function renderProlog() {
     <h1 class="serif" style="margin-top:14px">${esc(g.team)}</h1></div>
   <div class="sec stack in-up" style="--i:1">${g.prolog.map(p => `<p class="lead">${esc(p)}</p>`).join("")}</div>
   ${g.suspects ? `<div class="card sec in-up" style="--i:2"><div class="eyebrow">Die Verdächtigen</div><div class="grid2" style="margin-top:10px">${g.suspects.map(s => `<div class="card sunk tight small">${esc(s)}</div>`).join("")}</div></div>` : ""}
-  <div class="card sunk sec in-up small" style="--i:3"><b>So funktioniert's.</b> An jeder Station checkt ihr per GPS ein (+${R.checkinPoints} P), löst zwei Aufgaben und öffnet so das nächste Türchen. Tipps kosten ${R.hintCost} Punkte. Fotos und Texte sieht eure Lehrkraft live und kann Bonuspunkte geben.</div>
+  <div class="card sunk sec in-up small" style="--i:3"><b>So funktioniert's.</b> An jeder Station checkt ihr per GPS ein (+${R.checkinPoints} P, ihr müsst bis auf ${R.checkinRadius} m heran). Ohne GPS einchecken kostet ${R.manualCheckinPenalty} P. Dann löst ihr zwei Aufgaben und öffnet so das nächste Türchen. Tipps kosten ${R.hintCost} Punkte. Fotos und Texte sieht eure Lehrkraft live und kann Bonuspunkte geben.</div>
   <div class="sec in-up" style="--i:4"><button class="btn" data-a="home">Zur ersten Station ${I("arrow")}</button></div>`;
   bindCommon();
 }
@@ -467,7 +467,7 @@ async function doCheckin() {
   try {
     const pos = await getPos(); S.pos = pos;
     const d = haversine(pos, p);
-    if (d <= R.checkinRadius + Math.min(pos.acc || 0, 50)) {
+    if (d <= R.checkinRadius + Math.min(pos.acc || 0, R.checkinRadiusMax - R.checkinRadius)) {
       S.st.checkins[S.st.si] = { mode: "gps", at: now() }; sSave();
       send("checkin", { m: "gps", d: Math.round(d), lat: +pos.lat.toFixed(5), lng: +pos.lng.toFixed(5) });
       vibrate(60); toast(`${I("check")}<div><b>Eingecheckt, +${R.checkinPoints} Punkte</b><br>${esc(p.name)}</div>`);
@@ -484,10 +484,10 @@ function checkinFail(msg, allowManual) {
   sheet(`<h3 class="serif">Noch nicht ganz da</h3><p style="margin-top:8px">${esc(msg)}</p>
   <p class="small muted" style="margin-top:8px">Geht näher an den Ort heran und versucht es nochmal. In engen Straßen springt das GPS manchmal.</p>
   <div class="stack" style="margin-top:18px"><button class="btn" id="cRetry">Nochmal versuchen</button>
-  ${allowManual ? `<button class="btn sec2" id="cMan">Ohne GPS einchecken (ohne Check-in-Punkte)</button><p class="xs muted">Eure Lehrkraft sieht, dass ihr ohne GPS eingecheckt habt.</p>` : ""}</div>`, sh => {
+  ${allowManual ? `<button class="btn sec2" id="cMan">Ohne GPS einchecken (−${R.manualCheckinPenalty} Punkte)</button><p class="xs muted">Kostet ${R.manualCheckinPenalty} Punkte statt +${R.checkinPoints}. Eure Lehrkraft sieht, dass ihr ohne GPS eingecheckt habt.</p>` : ""}</div>`, sh => {
     $("#cRetry", sh).onclick = () => { closeSheet(); setTimeout(doCheckin, 300); };
     const m = $("#cMan", sh); if (m) m.onclick = () => {
-      S.st.checkins[S.st.si] = { mode: "manual", at: now() }; sSave(); send("checkin", { m: "manual" }); closeSheet(); S.view = "station"; render(); window.scrollTo(0, 0);
+      S.st.checkins[S.st.si] = { mode: "manual", at: now() }; sSave(); send("checkin", { m: "manual" }); closeSheet(); toast(`${I("pin")}<div><b>Ohne GPS eingecheckt, −${R.manualCheckinPenalty} Punkte</b></div>`); bumpPts(); S.view = "station"; render(); window.scrollTo(0, 0);
     };
   });
 }
@@ -859,7 +859,7 @@ function reduce() {
     }
   }
   Object.values(G).forEach(x => {
-    let p = 0; Object.values(x.checkins).forEach(c => { if (c.mode === "gps") p += R.checkinPoints; });
+    let p = 0; Object.values(x.checkins).forEach(c => { if (c.mode === "gps") p += R.checkinPoints; else if (c.mode === "manual") p -= R.manualCheckinPenalty; });
     Object.values(x.answers).forEach(a => { if (!a.rejected) p += a.pts || 0; });
     p -= Object.keys(x.hints).length * R.hintCost; x.adj.forEach(a => p += a.d); x.pts = p;
     x.events.sort((a, b) => b.ts - a.ts);

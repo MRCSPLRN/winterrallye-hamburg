@@ -6,7 +6,9 @@ window.RALLYE = {
   sub: "Klasse 10c · 17. Dezember 2026",
   hintCost: 3,
   checkinPoints: 5,
-  checkinRadius: 70,
+  checkinRadius: 30,        // Meter um den Stationspunkt
+  checkinRadiusMax: 50,     // höchstens so weit bei ungenauem GPS
+  manualCheckinPenalty: 15, // Abzug, wenn ohne GPS eingecheckt wird
   finaleBonus: 20,
   meet: { name: "Rathausmarkt, vor dem Haupteingang des Rathauses", lat: 53.55045, lng: 9.99265 },
   sentence: ["Grüne", "Weihnachten", "bringen", "weiße", "Ostern", "."],
