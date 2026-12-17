@@ -226,6 +226,8 @@ function studentBoot() {
     S.code = code.toUpperCase(); S.g = groupById(gid); S.end = parseEnd(qs.get("e")); S.tel = qs.get("t") || "";
     store.set("wr_last", { code: S.code, g: S.g.id, end: S.end, tel: S.tel });
     if (location.search) history.replaceState(null, "", location.pathname + location.hash);
+  } else if (code && !(last && last.code === code.toUpperCase())) {
+    return renderJoinManual(code.toUpperCase());
   } else if (last) {
     S.code = last.code; S.g = groupById(last.g); S.end = last.end; S.tel = last.tel;
   }
@@ -280,7 +282,7 @@ function advance(bySkip) {
 }
 
 /* ── join ── */
-function renderJoinManual() {
+function renderJoinManual(pre) {
   app.className = "";
   app.innerHTML = `
   <div class="hero in-up">
@@ -289,9 +291,9 @@ function renderJoinManual() {
     ${SKYLINE}
   </div>
   <div class="card stack in-up" style="--i:1">
-    <p>Scannt den QR-Code eurer Gruppe. Oder gebt hier den Rallye-Code ein und wählt eure Gruppe.</p>
-    <div><label class="f" for="jc">Rallye-Code</label><input class="inp mono" id="jc" autocomplete="off" autocapitalize="characters" placeholder="z. B. STERN-4KQ2"></div>
-    <div><label class="f">Gruppe</label><div class="seg" id="jg">${R.groups.map(g => `<button data-g="${g.id}">${g.id}</button>`).join("")}</div></div>
+    <p>${pre ? "Wählt eure Gruppennummer. Eure Lehrkraft sagt euch, welche ihr habt." : "Scannt den QR-Code eurer Gruppe. Oder gebt hier den Rallye-Code ein und wählt eure Gruppe."}</p>
+    <div><label class="f" for="jc">Rallye-Code</label><input class="inp mono" id="jc" autocomplete="off" autocapitalize="characters" placeholder="z. B. STERN-4KQ2" value="${esc(pre || "")}"></div>
+    <div><label class="f">Gruppe</label><div class="seg" id="jg">${R.groups.map(g => `<button data-g="${g.id}">${g.id}</button>`).join("")}</div>${pre ? `<div class="stack small" style="margin-top:10px">${R.groups.map(g => `<div><b>${g.id}</b> · ${esc(g.team)} <span class="muted">(${esc(g.genre)})</span></div>`).join("")}</div>` : ""}</div>
     <button class="btn" id="jgo" disabled>Weiter ${I("arrow")}</button>
   </div>
   <p class="xs muted" style="margin-top:18px;text-align:center"><a href="#lk">Ansicht für Lehrkräfte</a></p>`;
@@ -299,7 +301,7 @@ function renderJoinManual() {
   const upd = () => { $("#jgo").disabled = !(gsel && $("#jc").value.trim().length >= 4); };
   $("#jc").oninput = upd;
   $$("#jg button").forEach(b => b.onclick = () => { $$("#jg button").forEach(x => x.classList.remove("on")); b.classList.add("on"); gsel = +b.dataset.g; upd(); });
-  $("#jgo").onclick = () => { store.set("wr_last", { code: $("#jc").value.trim().toUpperCase(), g: gsel, end: null, tel: "" }); location.reload(); };
+  $("#jgo").onclick = () => { store.set("wr_last", { code: $("#jc").value.trim().toUpperCase(), g: gsel, end: null, tel: "" }); location.href = location.pathname + (qs.get("srv") ? "?srv=" + encodeURIComponent(qs.get("srv")) : ""); };
 }
 
 function renderJoin() {
